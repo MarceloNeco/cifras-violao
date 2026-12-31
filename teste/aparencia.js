@@ -40,11 +40,13 @@ async function volta(browser, ca, falha) {
       .concat([...document.querySelectorAll('*')].map(e => getComputedStyle(e, '::before').backgroundImage))
       .map(x => (x.match(/url\("([^"]*fundo[^"]*\.jpg)"\)/) || [])[1]).filter(Boolean);
     const foto = fotos[0] ? await fetch(fotos[0]).then(r => r.ok, () => false) : false;
-    return { estilo: !!f, foto, musicas: document.querySelectorAll('#lista a').length };
+    const capa = await fetch('capa.jpg').then(r => r.ok, () => false);
+    return { estilo: !!f, foto, capa, musicas: document.querySelectorAll('#lista a').length };
   });
   conferir(v.estilo, ca + ': a aparência continua');
   conferir(v.musicas > 50, ca + ': a lista de músicas aparece (' + v.musicas + ')');
   conferir(v.foto, ca + ': a foto de fundo aparece');
+  conferir(v.capa, ca + ': a imagem do quadro do topo aparece');
   await c.close(); s.fechar();
 }
 

@@ -14,15 +14,15 @@ Não está provado que foi a causa 1 que aconteceu no tablet; é a única que d�
 
 ## O que muda
 1. `sw.js`: a lista da primeira visita ganha `estilo.css`, `idioma.js`, `acordes.js`, `comum.js`, `aviso.js`, `biblioteca.js`,
-   `indice.json`, `fundo.jpg` e `fundo-celular.jpg` (cerca de 375 KB, uma vez só). `VERSAO` sobe para `v18`.
+   `indice.json`, `capa.jpg`, `fundo.jpg` e `fundo-celular.jpg` (cerca de 406 KB, uma vez só). `VERSAO` sobe para `v18`.
 2. `estilo.css`: um bloco no fim, `@supports not (background: color-mix(...))`, com cor cheia nas barras.
    Uma cor de reserva antes de cada `color-mix` **não serve**: como a linha usa `var()`, o navegador antigo aceita a linha na leitura e
    só descobre o erro depois, quando a reserva já foi descartada.
 3. Versão 2.12.1 em `comum.js`, `diretrizes-config.js` e `versoes.json`.
 
 ## Critérios de aceite (`teste/aparencia.js`)
-- **CA-1** Dado que a pessoa abriu o site uma vez, quando volta sem internet, então vê a aparência, a lista de músicas e a foto de fundo.
-- **CA-2** Dado que abriu uma vez, quando volta e só o `estilo.css` falha, então a aparência continua.
+- **CA-1** Dado que a pessoa abriu o site uma vez, quando volta sem internet, então vê a aparência, a lista de músicas, a foto de fundo e a imagem do quadro do topo.
+- **CA-2** Dado que abriu uma vez, quando volta e só o `estilo.css` falha, então a aparência e as imagens continuam.
 - **CA-3** Dado um navegador sem `color-mix`, quando abre no celular ou no computador, claro ou escuro, então as barras têm cor cheia.
 - **CA-4** Todo arquivo da lista do `sw.js` existe (se um faltar, o navegador não guarda nenhum), e todo `.css` e `.js` do
   `index.html` está nela.
