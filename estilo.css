@@ -1100,3 +1100,10 @@ body.modo-palco .dgo-faixa{ display:none !important; }
   content:""; display:inline-block; width:7px; height:7px; margin-left:4px;
   border-radius:50%; background:var(--destaque); vertical-align:middle;
 }
+
+/* navegador sem color-mix (iPhone e iPad até o iOS 16.1): barras com cor cheia, senão ficam transparentes */
+@supports not (background:color-mix(in srgb, red 50%, transparent)){
+  .topo, body.com-fundo .topo, .painel, .faixa-palco{ background:var(--fundo); }
+  @media (min-width:761px){ .fixavel, body.com-fundo .fixavel{ background:var(--fundo); } }
+  .play-flutuante, .barra-baixo, body.modo-palco .painel{ background:var(--fundo-card); }
+}

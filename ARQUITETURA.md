@@ -149,6 +149,13 @@ conferidos por sha256; listados no `sw.js`, que foi para `v17`).
 3. Quando o HyperNutry mesclar o PR dele, pedir a `LIMPAR_COMPARTILHADAS = true` no master do `cofre.js` e copiar para os apps.
 4. Com o afinador agora modal, a rolagem automática continua correndo atrás dele (rolagem por código não é travada).
 
+## A aparência não some com internet ruim (CifrasONE 2.12.1, 01/Jan/2027)
+
+Ficha: `docs/specs/aparencia-internet-ruim.md`. O `sw.js` (v18) guarda já na primeira visita todo `.css` e `.js` que o `index.html` usa, o
+`indice.json` e as fotos do topo e do fundo. **Arquivo novo no `index.html` entra também na lista do `sw.js`**: o teste reprova se faltar.
+Navegador sem `color-mix` recebe cor cheia nas barras, por um bloco `@supports not` no fim do `estilo.css`.
+Teste: `NODE_PATH=/opt/node22/lib/node_modules node teste/aparencia.js`.
+
 ## O que mudou no módulo (`diretrizes.js`) neste repositório
 
 Mudanças feitas aqui que precisam ser copiadas para os outros apps (o módulo deve ser idêntico):

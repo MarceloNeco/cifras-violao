@@ -1,6 +1,6 @@
 # Ficha: o site não abre mais "tudo branco"
 
-Situação: **proposta, espera o "pode" do dono** · 31/12/2026 · app 2.12.0 · conserto ainda não feito, só o teste
+Situação: **construída em 01/01/2027** com a autorização do dono ("Sim", 01/01/2027) · app 2.12.1 · publicar espera o "pode" dele
 
 ## O problema
 O dono viu no tablet da filha: "tudo branco, sem formatação, sem imagem de fundo, sem nada". No celular dele funciona.
@@ -18,7 +18,7 @@ Não está provado que foi a causa 1 que aconteceu no tablet; é a única que d�
 2. `estilo.css`: um bloco no fim, `@supports not (background: color-mix(...))`, com cor cheia nas barras.
    Uma cor de reserva antes de cada `color-mix` **não serve**: como a linha usa `var()`, o navegador antigo aceita a linha na leitura e
    só descobre o erro depois, quando a reserva já foi descartada.
-3. Versão 2.12.1 em `comum.js`, `diretrizes-config.js` e `versoes.json`.
+3. Versão 2.12.1 em `comum.js`, `diretrizes-config.js`, `recursos-do-app.json` e `versoes.json`.
 
 ## Critérios de aceite (`teste/aparencia.js`)
 - **CA-1** Dado que a pessoa abriu o site uma vez, quando volta sem internet, então vê a aparência, a lista de músicas, a foto de fundo e a imagem do quadro do topo.

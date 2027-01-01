@@ -4,7 +4,7 @@
 
 /* Versão do site. Ao publicar uma mudança, altere estas duas linhas:
    o número aparece no rodapé de todas as páginas. */
-const VERSAO = '2.12.0';
+const VERSAO = '2.12.1';
 const VERSAO_DATA = '2026-10-17';
 
 /* assinatura com a versão e o link do aviso, no rodapé de cada página */

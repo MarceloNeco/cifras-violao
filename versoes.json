@@ -2,6 +2,19 @@
   "comentario": "Histórico de versões do CifrasONE. A mais nova fica EM CIMA. Ao publicar, acrescente um bloco novo no topo da lista (com data e hora) e troque também o VERSAO do comum.js, o versaoApp do diretrizes-config.js e o VERSAO do sw.js.",
   "versoes": [
     {
+      "versao": "2.12.1",
+      "data": "2027-01-01",
+      "hora": "10:42:00",
+      "pt": [
+        "📶 Internet falhando não deixa mais o site branco: desde a primeira visita, o aparelho guarda também a aparência, a lista de músicas e as fotos de fundo.",
+        "📱 Em iPhone, iPad e navegadores mais antigos, as barras do topo e de baixo voltaram a ter cor cheia; antes ficavam transparentes, com a letra passando por trás."
+      ],
+      "en": [
+        "📶 A failing connection no longer leaves the site blank: from the first visit, your device also keeps the look, the song list and the background photos.",
+        "📱 On older iPhones, iPads and browsers, the top and bottom bars are solid again; before, they were see-through, with the lyrics passing behind them."
+      ]
+    },
+    {
       "versao": "2.12.0",
       "data": "2026-10-17",
       "hora": "18:32:00",
