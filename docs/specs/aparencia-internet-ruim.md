@@ -18,7 +18,9 @@ Não está provado que foi a causa 1 que aconteceu no tablet; é a única que d�
 2. `estilo.css`: um bloco no fim, `@supports not (background: color-mix(...))`, com cor cheia nas barras.
    Uma cor de reserva antes de cada `color-mix` **não serve**: como a linha usa `var()`, o navegador antigo aceita a linha na leitura e
    só descobre o erro depois, quando a reserva já foi descartada.
-3. Versão 2.12.1 em `comum.js`, `diretrizes-config.js`, `recursos-do-app.json` e `versoes.json`.
+3. `sw.js`: se um arquivo da lista falhar, a versão nova não entra e a anterior continua. Antes, o erro era engolido e a gaveta anterior era
+   apagada com a nova vazia (achado da revisão independente, 01/01/2027; já era assim na 2.12.0).
+4. Versão 2.12.1 em `comum.js` (número e data), `diretrizes-config.js`, `recursos-do-app.json` e `versoes.json`.
 
 ## Critérios de aceite (`teste/aparencia.js`)
 - **CA-1** Dado que a pessoa abriu o site uma vez, quando volta sem internet, então vê a aparência, a lista de músicas, a foto de fundo e a imagem do quadro do topo.
@@ -26,9 +28,13 @@ Não está provado que foi a causa 1 que aconteceu no tablet; é a única que d�
 - **CA-3** Dado um navegador sem `color-mix`, quando abre no celular ou no computador, claro ou escuro, então as barras têm cor cheia.
 - **CA-4** Todo arquivo da lista do `sw.js` existe (se um faltar, o navegador não guarda nenhum), e todo `.css` e `.js` do
   `index.html` está nela.
-- **CA-5** Num navegador atual, as barras continuam com a transparência de hoje.
+  Toda foto usada no `estilo.css`, a do celular também, está na lista.
+- **CA-5** Num navegador atual, as barras continuam com a transparência de hoje, no valor exato.
+- **CA-6** Dado que o aparelho já tem o site guardado, quando a versão nova chega e um arquivo falha no meio, então o que estava guardado
+  continua valendo, e a versão nova entra inteira na próxima visita boa.
+- **CA-7** A versão e a data são as mesmas no rodapé, nas configurações, nos recursos e nas novidades.
 
-**Não pode:** mudar o visual em navegador atual; mexer nas cópias dos masters.
+**Não pode:** apagar o que está guardado antes de a versão nova estar completa; mudar o visual em navegador atual; mexer nas cópias dos masters.
 
 ## Desempenho
 A primeira visita baixa de novo, em segundo plano, o que já baixou para mostrar a tela; quase tudo sai da memória do navegador.

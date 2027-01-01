@@ -1,5 +1,5 @@
 /* Teste automático: a aparência não some com internet ruim nem em navegador antigo.
-   Ficha: docs/specs/aparencia-internet-ruim.md (CA-1 a CA-5). Sobe o próprio servidor; não usa internet.
+   Ficha: docs/specs/aparencia-internet-ruim.md (CA-1 a CA-7). Sobe o próprio servidor; não usa internet.
    Uso (na raiz do repositório): NODE_PATH=/opt/node22/lib/node_modules node teste/aparencia.js [pasta do site] */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -8,7 +8,8 @@ const TIPOS = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript'
 const falhas = []; let total = 0;
 const conferir = (ok, msg) => { total++; if (!ok) falhas.push(msg); console.log((ok ? '  ✓ ' : '  ✗ ') + msg); };
 
-/* cada cenário tem o seu servidor: falha = arquivos que não respondem ('*' = sem internet); antigo = sem color-mix */
+/* cada cenário tem o seu servidor: falha = arquivos que não respondem ('*' = sem internet); antigo = sem color-mix;
+   anterior = o sw.js de uma versão passada, para provar a troca; semMemoria = o navegador não reaproveita nada */
 function servidor(opcoes) {
   const s = http.createServer((req, res) => {
     const nome = decodeURIComponent(req.url.split('?')[0]).replace(/^\/$/, '/index.html');
@@ -17,7 +18,8 @@ function servidor(opcoes) {
     if (!fs.existsSync(arq) || fs.statSync(arq).isDirectory()) { res.writeHead(404); return res.end(); }
     let corpo = fs.readFileSync(arq);
     if (opcoes.antigo && nome === '/estilo.css') corpo = corpo.toString().replace(/color-mix\(/g, 'funcao-que-nao-existe(');
-    res.writeHead(200, { 'content-type': TIPOS[arq.split('.').pop()] || 'application/octet-stream', 'cache-control': 'max-age=600' });
+    if (opcoes.anterior && nome === '/sw.js') corpo = corpo.toString().replace(/VERSAO = '[^']+'/, "VERSAO = 'v-anterior'");
+    res.writeHead(200, { 'content-type': TIPOS[arq.split('.').pop()] || 'application/octet-stream', 'cache-control': opcoes.semMemoria ? 'no-store' : 'max-age=600' });
     res.end(corpo);
   });
   return new Promise(ok => s.listen(0, () => ok({ base: 'http://localhost:' + s.address().port + '/', fechar: () => { s.close(); s.closeAllConnections(); } })));
@@ -50,6 +52,26 @@ async function volta(browser, ca, falha) {
   await c.close(); s.fechar();
 }
 
+/* CA-6: a versão nova chega, mas um arquivo da lista falha no meio; depois a internet some, ou volta boa */
+async function troca(browser, volta) {
+  const op = { anterior: true, semMemoria: true }, s = await servidor(op), c = await contexto(browser, s.base);
+  const visita = async () => { const p = await c.newPage(); await p.goto(s.base).catch(() => {}); await p.waitForTimeout(2500); return p; };
+  let p = await visita(); await p.close();
+  op.anterior = false; op.falha = '/fundo.jpg'; p = await visita(); await p.close();
+  op.falha = volta ? null : '*'; p = await visita();
+  const v = await p.evaluate(async () => ({
+    estilo: !!getComputedStyle(document.documentElement).getPropertyValue('--fundo').trim(),
+    musicas: document.querySelectorAll('#lista a').length,
+    gavetas: self.caches ? await caches.keys() : []
+  })).catch(() => ({ estilo: false, musicas: 0, gavetas: [] }));
+  if (volta) conferir(v.gavetas.length === 1 && !v.gavetas[0].endsWith('v-anterior'), 'CA-6: na visita boa seguinte a versão nova entra e a anterior sai (' + v.gavetas.join(', ') + ')');
+  else conferir(v.estilo && v.musicas > 50, 'CA-6: atualização pela metade não apaga o que estava guardado (sem internet: aparência ' + (v.estilo ? 'sim' : 'não') + ', ' + v.musicas + ' músicas)');
+  await c.close(); s.fechar();
+}
+
+/* a transparência de cada barra em navegador atual, medida na 2.12.0 publicada */
+const HOJE = { 'topo': 0.94, 'topo com foto': 0.88, 'painel': 0.92, 'painel com foto': 0.92, 'tocar': 0.92, 'tocar com foto': 0.92, 'faixa do palco': 0.9, 'faixa do palco com foto': 0.9,
+  'barra fixa': 0.95, 'barra fixa com foto': 0.9, 'barra de baixo': 0.94, 'barra de baixo com foto': 0.94, 'painel no palco': 0.96 };
 async function barras(browser, antigo, largura, tema) {
   const s = await servidor({ antigo });
   const c = await contexto(browser, s.base, { viewport: { width: largura, height: 900 }, colorScheme: tema, serviceWorkers: 'block' });
@@ -71,7 +93,7 @@ async function barras(browser, antigo, largura, tema) {
   });
   const onde = largura + ' px, ' + (tema === 'dark' ? 'escuro' : 'claro');
   if (antigo) { const ruins = Object.keys(cores).filter(k => cores[k] !== 1); conferir(!ruins.length, 'CA-3: navegador antigo, ' + onde + ', barras com cor cheia' + (ruins.length ? ' — transparentes: ' + ruins.join(', ') : '')); }
-  else { const fora = Object.keys(cores).filter(k => !(cores[k] > 0.85 && cores[k] < 1)); conferir(!fora.length, 'CA-5: navegador atual, ' + onde + ', transparência de hoje' + (fora.length ? ' — mudou: ' + fora.map(k => k + '=' + cores[k]).join(', ') : '')); }
+  else { const fora = Object.keys(cores).filter(k => !(Math.abs(cores[k] - HOJE[k]) < 0.005)); conferir(!fora.length, 'CA-5: navegador atual, ' + onde + ', transparência de hoje' + (fora.length ? ' — mudou: ' + fora.map(k => k + '=' + cores[k]).join(', ') : '')); }
   await c.close(); s.fechar();
 }
 
@@ -83,9 +105,18 @@ async function barras(browser, antigo, largura, tema) {
   const fora = usa.filter(x => !lista.includes(x));
   conferir(usa.length > 5 && !fora.length, 'CA-4: a primeira visita guarda todo .css e .js do início' + (fora.length ? ' — fora: ' + fora.join(', ') : ''));
 
+  const fotos = [...fs.readFileSync(RAIZ + '/estilo.css', 'utf8').matchAll(/url\('([^':]+\.(?:jpg|png))'\)/g)].map(m => './' + m[1]);
+  const semFoto = fotos.filter(x => !lista.includes(x));
+  conferir(fotos.length > 1 && !semFoto.length, 'CA-4: a primeira visita guarda toda foto do estilo, a do celular também' + (semFoto.length ? ' — fora: ' + semFoto.join(', ') : ''));
+  const le = (arq, re) => (fs.readFileSync(path.join(RAIZ, arq), 'utf8').match(re) || [])[1];
+  const nova = JSON.parse(fs.readFileSync(RAIZ + '/versoes.json', 'utf8')).versoes[0];
+  const versoes = [le('comum.js', /const VERSAO = '([^']+)'/), le('diretrizes-config.js', /versaoApp: '([^']+)'/), JSON.parse(fs.readFileSync(RAIZ + '/recursos-do-app.json', 'utf8')).versao];
+  const data = le('comum.js', /const VERSAO_DATA = '([^']+)'/);
+  conferir(versoes.every(x => x === nova.versao) && data === nova.data, 'CA-7: a versão e a data são as mesmas em todo lugar (' + versoes.join(', ') + '; rodapé ' + data + ', novidades ' + nova.versao + ' de ' + nova.data + ')');
+
   const browser = await chromium.launch();
   try {
-    const casos = [volta(browser, 'CA-1 (sem internet)', '*'), volta(browser, 'CA-2 (só o estilo falha)', '/estilo.css')];
+    const casos = [volta(browser, 'CA-1 (sem internet)', '*'), volta(browser, 'CA-2 (só o estilo falha)', '/estilo.css'), troca(browser, false), troca(browser, true)];
     for (const antigo of [true, false]) for (const l of [390, 1280]) for (const t of ['light', 'dark']) casos.push(barras(browser, antigo, l, t));
     await Promise.all(casos);
   } finally { await browser.close(); }
