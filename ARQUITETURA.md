@@ -153,6 +153,7 @@ conferidos por sha256; listados no `sw.js`, que foi para `v17`).
 
 Ficha: `docs/specs/aparencia-internet-ruim.md`. O `sw.js` (v18) guarda já na primeira visita todo `.css` e `.js` que o `index.html` usa, o
 `indice.json` e as fotos do topo e do fundo. **Arquivo novo no `index.html` entra também na lista do `sw.js`**: o teste reprova se faltar.
+Se um arquivo da lista falhar, a versão nova não entra e a anterior continua guardada; o navegador tenta de novo na próxima visita.
 Navegador sem `color-mix` recebe cor cheia nas barras, por um bloco `@supports not` no fim do `estilo.css`.
 Teste: `NODE_PATH=/opt/node22/lib/node_modules node teste/aparencia.js`.
 

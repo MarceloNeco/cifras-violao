@@ -55,10 +55,23 @@ async function volta(browser, ca, falha) {
 /* CA-6: a versão nova chega, mas um arquivo da lista falha no meio; depois a internet some, ou volta boa */
 async function troca(browser, volta) {
   const op = { anterior: true, semMemoria: true }, s = await servidor(op), c = await contexto(browser, s.base);
-  const visita = async () => { const p = await c.newPage(); await p.goto(s.base).catch(() => {}); await p.waitForTimeout(2500); return p; };
-  let p = await visita(); await p.close();
-  op.anterior = false; op.falha = '/fundo.jpg'; p = await visita(); await p.close();
+  const visita = async () => { const p = await c.newPage(); await p.goto(s.base).catch(() => {}); return p; };
+  /* a troca leva uns 3 s e varia: pergunta ao navegador se já acabou (até 15 s), em vez de confiar num tempo fixo */
+  const acabou = async (p, precisaDaNova) => {
+    for (const fim = Date.now() + 15000; Date.now() < fim; await p.waitForTimeout(200)) {
+      if (await p.evaluate(async precisa => {
+        const g = await navigator.serviceWorker.getRegistration(), k = await caches.keys();
+        return !!g && !g.installing && !g.waiting && !!g.active && g.active.state === 'activated' && (!precisa || k.some(x => !x.endsWith('v-anterior')));
+      }, precisaDaNova)) return true;
+    }
+    return false;
+  };
+  let p = await visita(); await acabou(p, false); await p.close();
+  op.anterior = false; op.falha = '/fundo.jpg'; p = await visita();
+  conferir(await acabou(p, true), 'CA-6: o navegador tentou pôr a versão nova'); await p.close();
   op.falha = volta ? null : '*'; p = await visita();
+  if (volta) for (let n = 0; n < 60 && (await p.evaluate(() => caches.keys())).length > 1; n++) await p.waitForTimeout(200);
+  else await p.waitForTimeout(2500);
   const v = await p.evaluate(async () => ({
     estilo: !!getComputedStyle(document.documentElement).getPropertyValue('--fundo').trim(),
     musicas: document.querySelectorAll('#lista a').length,

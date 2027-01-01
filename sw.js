@@ -12,8 +12,10 @@ var CACHE = PREFIXO + VERSAO;
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
+  /* se um arquivo falhar, o erro precisa subir: a versao nova nao entra, a
+     anterior continua guardada e o navegador tenta de novo na proxima visita */
   e.waitUntil(caches.open(CACHE).then(function (c) {
-    return c.addAll(['./', './index.html', './estilo.css', './idioma.js', './acordes.js', './comum.js', './aviso.js', './biblioteca.js', './indice.json', './capa.jpg', './fundo.jpg', './fundo-celular.jpg', './janela.js', './cofre.js', './diretrizes.js', './diretrizes-config.js', './assistone.js', './tarefas.js', './recursos.js', './recursos-do-app.json', './ajuda-botao.png', './recados.json']).catch(function () {});
+    return c.addAll(['./', './index.html', './estilo.css', './idioma.js', './acordes.js', './comum.js', './aviso.js', './biblioteca.js', './indice.json', './capa.jpg', './fundo.jpg', './fundo-celular.jpg', './janela.js', './cofre.js', './diretrizes.js', './diretrizes-config.js', './assistone.js', './tarefas.js', './recursos.js', './recursos-do-app.json', './ajuda-botao.png', './recados.json']);
   }));
 });
 
